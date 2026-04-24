@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: music3d-server
+    env: node
+    plan: free
+    buildCommand: |
+      npm install
+      mkdir -p bin
+      curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o bin/yt-dlp
+      chmod a+rx bin/yt-dlp
+    startCommand: PATH=$PATH:$(pwd)/bin node server.js

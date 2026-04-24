@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music3D | Cloud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0f172a; color: white; font-family: sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; }
+        .neon-text { text-shadow: 0 0 10px #22d3ee; color: #22d3ee; }
+        .btn-neon { background: #22d3ee; color: #0f172a; font-weight: bold; transition: 0.3s; }
+        .btn-neon:hover { box-shadow: 0 0 20px #22d3ee; transform: scale(1.05); }
+    </style>
+</head>
+<body class="p-5">
+    <div class="max-w-xl mx-auto">
+        <h1 class="text-4xl font-black text-center mb-10 neon-text">MUSIC<span class="text-white">3D</span></h1>
+        
+        <div class="glass p-5 mb-10">
+            <input type="text" id="query" placeholder="Nome da música..." class="w-full bg-transparent border-b border-cyan-400 p-2 outline-none mb-4">
+            <button onclick="search()" class="w-full btn-neon p-3 rounded-lg">PESQUISAR</button>
+        </div>
+
+        <div id="results" class="space-y-4"></div>
+    </div>
+
+    <script>
+        async function search() {
+            const query = document.getElementById('query').value;
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = "<p class='text-center animate-pulse'>Buscando...</p>";
+            
+            try {
+                const res = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query})
+                });
+                const data = await res.json();
+                resultsDiv.innerHTML = "";
+                data.forEach(v => {
+                    resultsDiv.innerHTML += `
+                        <div class="glass p-4 flex items-center gap-4">
+                            <img src="${v.thumbnail}" class="w-16 h-16 rounded-lg">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-sm truncate">${v.title}</h3>
+                                <p class="text-xs text-cyan-400">${v.duration}</p>
+                            </div>
+                            <a href="/download/${v.id}?title=${encodeURIComponent(v.title)}" class="btn-neon text-[10px] px-3 py-2 rounded">BAIXAR</a>
+                        </div>
+                    `;
+                });
+            } catch (e) { alert("Erro na busca"); }
+        }
+    </script>
+</body>
+</html>
